@@ -31,4 +31,6 @@ jobs:
         run: python scripts/build.py
 
       - name: 发布 Release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/release.py
