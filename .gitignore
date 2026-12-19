@@ -1,0 +1,13 @@
+# 运行时生成的个人数据
+config.json
+*.jsonl
+剪贴板图片/
+运行日志.log
+data/
+
+# 打包产物
+build/
+dist/
+__pycache__/
+*.spec
+*.exe
