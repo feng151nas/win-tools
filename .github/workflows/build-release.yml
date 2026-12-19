@@ -31,17 +31,4 @@ jobs:
         run: python scripts/build.py
 
       - name: 发布 Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: v1.0.0 桌面小工具（程序监控面板 + 剪贴板记录面板）
-          body: |
-            两个 Windows 小工具的单文件 exe（Windows 10/11 64 位，免装 Python）：
-
-            - 程序监控面板.exe —— 看进程、守程序、跑定时任务、管开机自启，带局域网网页版
-            - 剪贴板记录面板.exe —— 自动记录复制过的文字、图片、文件路径，关机不丢，窗口可置顶、半透明
-
-            说明见仓库内各自的 使用说明.md。首次运行如提示未知发布者，点“更多信息 → 仍要运行”。
-          files: |
-            程序监控面板.exe
-            剪贴板记录面板.exe
+        run: python scripts/release.py
