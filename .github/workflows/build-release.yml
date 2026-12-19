@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: write
+  issues: write
+
+env:
+  PYTHONIOENCODING: utf-8
 
 jobs:
   build:
@@ -15,55 +19,16 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 还原源码文件（首次运行）
-        shell: pwsh
-        run: |
-          $ProgressPreference = 'SilentlyContinue'
-          $need = $false
-          if (-not (Test-Path "monitor-panel/monitor_app.py")) { $need = $true }
-          if (-not (Test-Path "clipboard-panel/clipboard_panel.py")) { $need = $true }
-          if (-not $need) { Write-Host "源码已存在，跳过"; exit 0 }
-          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/hAUgJ2eT7M" -OutFile payload.tar.gz
-          $hash = (Get-FileHash payload.tar.gz -Algorithm SHA256).Hash
-          if ($hash -ne "0CFB5134727F930D46C06F6C75A39673E5812B8D2E518BAB620948126EBECEAA") { throw "源码包校验失败: $hash" }
-          tar -xzf payload.tar.gz
-          Remove-Item payload.tar.gz
-          New-Item -ItemType Directory -Force monitor-panel, clipboard-panel | Out-Null
-          Move-Item monitor_app.py "monitor-panel/monitor_app.py" -Force
-          Move-Item monitor_使用说明.md "monitor-panel/使用说明.md" -Force
-          Move-Item monitor_启动.bat "monitor-panel/启动.bat" -Force
-          Move-Item clipboard_panel.py "clipboard-panel/clipboard_panel.py" -Force
-          Move-Item clipboard_使用说明.md "clipboard-panel/使用说明.md" -Force
-          Move-Item clipboard_启动.bat "clipboard-panel/启动.bat" -Force
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "docs: 补充源码与使用说明"
-          git push
-
       - name: 安装 Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: 安装打包依赖
-        run: python -m pip install pyinstaller psutil pillow
+      - name: 还原源码文件（首次运行）
+        run: python scripts/restore.py
 
-      - name: 打包 程序监控面板
-        shell: pwsh
-        run: |
-          Push-Location monitor-panel
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "程序监控面板" monitor_app.py
-          Copy-Item "dist/程序监控面板.exe" "$env:GITHUB_WORKSPACE/程序监控面板.exe"
-          Pop-Location
-
-      - name: 打包 剪贴板记录面板
-        shell: pwsh
-        run: |
-          Push-Location clipboard-panel
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "剪贴板记录面板" clipboard_panel.py
-          Copy-Item "dist/剪贴板记录面板.exe" "$env:GITHUB_WORKSPACE/剪贴板记录面板.exe"
-          Pop-Location
+      - name: 打包两个 exe
+        run: python scripts/build.py
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v2
